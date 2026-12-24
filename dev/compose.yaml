@@ -1,11 +1,11 @@
 # The mail server for development: Stalwart, set up from the plans on every start, with Mailpit as
 # its relay so no mail leaves the machine, and the Bulwark webmail. An application's compose file
-# includes this file, see the README at the root of the repo. On its own, from this directory:
+# includes this file, see docs/developers/development.md. On its own, from this directory:
 #
 #     docker compose up -d
 #
 # Not with --wait: Compose 2.24 counts the one-shots below as failures once they have exited.
-# See README.md for the addresses, the credentials and how the application connects.
+# See docs/developers/development.md for the addresses, the credentials and how the application connects.
 
 services:
     stalwart:
@@ -16,7 +16,7 @@ services:
             # set. Production sets it the same way, from its secret.
             STALWART_RECOVERY_ADMIN: admin:omegaweb-dev-admin
         # The provider the directory in plan.ndjson names is the application, published on the
-        # machine's port 3000, see README.md.
+        # machine's port 3000, see docs/developers/development.md.
         extra_hosts:
             - auth.localhost:host-gateway
         ports:
