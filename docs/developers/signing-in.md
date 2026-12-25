@@ -5,13 +5,9 @@
 
 ## The directory
 
-The [site plan](installation.md#the-site-plan) defines the directory and makes it the one authentication uses, with the
-issuer and the webmail's host filled in:
-
-```
-{"@type":"upsert","object":"Directory","matchOn":["description"],"value":{"omegaweb":{"@type":"Oidc","description":"omegaweb-next signs users in","issuerUrl":"https://<auth host>","claimUsername":"preferred_username","usernameDomain":"<webmail host>","claimName":"name","claimGroups":null,"acceptedAudiences":{"<webmail host>":true}}}}
-{"@type":"update","object":"Authentication","value":{"directoryId":"#omegaweb"}}
-```
+The [site plan](installation.md#the-site-plan) defines the directory and makes it the one authentication uses. The lines
+`Directory` and `Authentication` of `dev/plan.ndjson` are the example to copy, with the issuer and the webmail's host of the
+installation. Two things to know about the `Directory` line:
 
 - **`acceptedAudiences` is a set, so it is written as an object with the host as key.** Stalwart refuses a list there,
   and with it the whole directory.
@@ -29,10 +25,10 @@ That is how a user's account can be at the address they have in the application:
 as an alias of the account, and the address itself is the application's to move. So the sign in name is never an
 address anyone writes to, and the webmail's host needs no MX record.
 
-The application makes a user's account ahead of their first sign in. Someone who signs in before it has, a user created
-within the last minute, is given an account by Stalwart at their sign in name, which the application then moves to their
-address. The domain of the sign in names is in the site plan, so it is there by then. A new account sees its mailboxes
-once the application has synced again, within the minute.
+The application makes a user's account ahead of their first sign in. Someone who signs in before it has is given an account
+by Stalwart at their sign in name, which the application then moves to their address. The domain of the sign in names is in
+the site plan, so it is there by then. A new account sees its mailboxes once the application has
+[synced](mailboxes.md) again.
 
 ## The webmail's host
 
@@ -70,9 +66,8 @@ In development it is `http://auth.localhost:3000`, in omegaweb-next's `sites.exa
 
 ## The webmail's settings
 
-`bulwark-config` in `deploy/base/kustomization.yaml` has the webmail sign its users in through the provider:
-`OAUTH_ENABLED`, `OAUTH_ONLY` and `AUTO_SSO_ENABLED` are true. The provider issues no refresh tokens, so there
-is nothing to revoke on sign out, and `OAUTH_REVOKE_ON_SIGN_OUT` is false.
+The webmail signs its users in through the provider alone. `bulwark-config` in `deploy/base/kustomization.yaml` sets that,
+and says why nothing is revoked on sign out.
 
 The webmail asks the provider for the mail scope on its own, since the provider lists it, and Stalwart refuses a token
 without that scope. The provider is described in omegaweb-next's

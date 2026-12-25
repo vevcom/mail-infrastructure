@@ -6,8 +6,8 @@ installation. Ours is `clusters/prod/mail` in vivat, see
 
 - **The secret `mail-env`**, with the admin's password as `STALWART_ADMIN_PASSWORD`, see
   [The admin](what-runs.md#the-admin). Neither Stalwart nor the jobs start without it.
-- **The hosts of the ingresses** `stalwart` and `bulwark`, and their TLS. The base has the placeholders
-  `stalwart.placeholder.invalid` and `webmail.placeholder.invalid`.
+- **The hosts of the ingresses** `stalwart` and `bulwark`, and their TLS. `deploy/base/ingress.yaml` has placeholders for
+  the hosts.
 - **The webmail's settings**, merged into the config map `bulwark-config`: `JMAP_SERVER_URL`, the address browsers
   reach Stalwart at, `OAUTH_ISSUER_URL`, [the issuer](signing-in.md#the-issuer), and `OAUTH_CLIENT_ID`,
   [the webmail's host](signing-in.md#the-webmails-host).
@@ -38,7 +38,7 @@ On a new server, [restart Stalwart once](sending.md#restart-stalwart-once) after
 In development these differ: the webmail reaches Stalwart at `http://localhost:8080`, and the application does not verify
 the self-signed certificate.
 
-Ours is `sanctus.omega.ntnu.no`. Its values in the application are under vivat's
+Ours is in vivat, and what the application is given of it is under vivat's
 [The application](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/application.md).
 
 ## The NetworkPolicy
@@ -46,12 +46,13 @@ Ours is `sanctus.omega.ntnu.no`. Its values in the application are under vivat's
 The policy selects Stalwart's pod and lets only the application reach port 2525, see
 [Who may reach the listener](sending.md#who-may-reach-the-listener). Two things about it:
 
-- **A policy that selects a pod closes every port it does not name.** So it also names the ports that stay open to all:
-  25, 465, 993 and 8080. A new port on Stalwart has to be added there, or nothing reaches it.
-- **The cluster has to enforce NetworkPolicy**, or the port is open to every pod. Ours does, see
-  [Who reaches the listener](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/application.md#who-reaches-the-listener).
+- **A policy that selects a pod closes every port it does not name.** So it also names the ports that stay open to all,
+  which are all the others in `deploy/base/stalwart.yaml`. A new port on Stalwart has to be added there, or nothing reaches
+  it.
+- **The cluster has to enforce NetworkPolicy**, or the port is open to every pod.
 
-Ours is `clusters/prod/mail/application-listener.yaml` in vivat.
+Ours is `clusters/prod/mail/application-listener.yaml` in vivat, see its
+[Who reaches the listener](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/application.md#who-reaches-the-listener).
 
 ## The site plan
 
@@ -64,7 +65,7 @@ The site plan holds:
   [Whose the domains are](mailboxes.md#whose-the-domains-are),
 - the rule that refuses mail from outside for [the forwarding domain](mailboxes.md#the-forwarding-domain),
 - the [directory](signing-in.md#the-directory) that signs users in,
-- the cluster's pod network as an `AllowedIp`, when the ingress reaches Stalwart from it, as ours does.
+- the cluster's pod network as an `AllowedIp`, when the ingress reaches Stalwart from it.
 
 **It takes two things to have it applied**, and both are in the overlay's `kustomization.yaml`:
 

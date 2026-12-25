@@ -9,7 +9,7 @@ certificate fresh. Development runs the same programs from `dev/compose.yaml`, s
 - **Bulwark** is the webmail: one instance, the Deployment `bulwark`. Its state, the session secret among it, is on
   the volume `bulwark-data`, so a restart keeps everyone signed in.
 - **The provision job**, `stalwart-provision`, applies the plans on every sync and reloads the settings.
-- **The certificate reload**, `stalwart-reload-certificates`, runs weekly, see [Certificates](certificates.md).
+- **The certificate reload**, `stalwart-reload-certificates`, runs regularly, see [Certificates](certificates.md).
 
 ## How the parts talk
 
@@ -27,13 +27,10 @@ certificate fresh. Development runs the same programs from `dev/compose.yaml`, s
 
 ## The ports
 
-| Port | What it is | `stalwart`, inside the cluster | `stalwart-public`, on the node's address |
-|---|---|---|---|
-| 25 | SMTP, mail from other servers | no | yes |
-| 465 | Submission, for mail clients | yes | yes |
-| 993 | IMAPS, for mail clients | yes | yes |
-| 2525 | [The application's listener](sending.md) | yes | **never** |
-| 8080 | HTTP: the admin ui, the management api and JMAP | yes | no, it goes through the ingress |
+**Reached from outside are the mail ports on the service `stalwart-public`**: the one other mail servers deliver to, and
+submission and IMAPS for mail clients. HTTP is reached from outside through the ingress alone, and
+[the application's listener](sending.md) is **never** on `stalwart-public`. The ports are in `deploy/base/stalwart.yaml`, on
+the container and on the two services.
 
 `stalwart-public` has `externalTrafficPolicy: Local`, which keeps the senders' addresses. The rate limits and the
 logs go by them. Behind the ingress the address comes from the `X-Forwarded-For` header instead, with one proxy
@@ -51,8 +48,8 @@ are restarted**: each gets the password as an environment variable, which a runn
 is done in our installation is under vivat's
 [Secrets of the mail](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/secrets.md).
 
-In development the password is `omegaweb-dev-admin`, written in `dev/compose.yaml` for Stalwart and for the two services
-that apply the plans, and in omegaweb-next's `.env.default` as `EMAIL_ADMIN_PASSWORD`.
+In development the password is under [Addresses](development.md#addresses). It is written in `dev/compose.yaml` for Stalwart
+and for the two services that apply the plans, and in omegaweb-next's `.env.default` as `EMAIL_ADMIN_PASSWORD`.
 
 ## The images
 
@@ -66,13 +63,8 @@ that apply the plans, and in omegaweb-next's `.env.default` as `EMAIL_ADMIN_PASS
 
 ## The files of deploy/base
 
-| File | What it is for |
-|---|---|
-| `kustomization.yaml` | Lists the rest, and makes the config maps: `stalwart-config`, `stalwart-plan`, `stalwart-cli` and `bulwark-config` |
-| `stalwart.yaml` | Stalwart with its volume, and its two services |
-| `bulwark.yaml` | The webmail with its volume and its service |
-| `ingress.yaml` | The two hosts, as placeholders the overlay replaces |
-| `config.json` | Where Stalwart's data is. With the file present Stalwart skips its setup wizard. Development mounts the same file |
-| `plan.ndjson` | [The base plan](plans.md#the-base-plan). Development applies the same file |
-| `provision-job.yaml` | [The provision job](plans.md#in-production) |
-| `reload-certificates.yaml` | [The weekly certificate reload](certificates.md#renewal) |
+Each manifest says at its top what it is for. Two files hold no comments, since they are JSON:
+
+- `config.json` says where Stalwart's data is. With the file present Stalwart skips its setup wizard. Development mounts the
+  same file.
+- `plan.ndjson` is [the base plan](plans.md#the-base-plan). Development applies the same file.

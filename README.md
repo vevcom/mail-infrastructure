@@ -11,7 +11,7 @@ docs/developers/   # The documentation
 ```
 
 Nothing in `deploy/base` names a domain, a certificate or a password. Those belong to whoever runs an installation; ours is
-[vivat](https://github.com/vevcom/vivat), which deploys `deploy/base` for omega.ntnu.no.
+[vivat](https://github.com/vevcom/vivat), which deploys `deploy/base`.
 
 ## Documentation
 
@@ -19,7 +19,7 @@ The documentation is in [docs/developers](docs/developers/index.md). **Read
 [Before you change something](docs/developers/index.md#before-you-change-something) first**: it lists what must agree in
 several places, what needs a restart and what protects a port.
 
-- [What runs](docs/developers/what-runs.md): the parts, the ports, and what each file of `deploy/base` is for
+- [What runs](docs/developers/what-runs.md): the parts, the ports, the admin and the images
 - [Plans](docs/developers/plans.md): how the server's settings are kept in git
 - [How the application sends](docs/developers/sending.md)
 - [Signing in](docs/developers/signing-in.md)

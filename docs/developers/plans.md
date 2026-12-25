@@ -28,27 +28,29 @@ The base plan is applied first.
 
 ## The base plan
 
-| Object | What the line sets |
+What each line of it is for:
+
+| Object | Why it is there |
 |---|---|
-| `Tracer` | Logging to standard output, at level `info`, and [no other tracer](#removing-something) |
-| `Http` | The [HTTP settings](what-runs.md#how-the-parts-talk) the webmail and a reverse proxy need |
-| `NetworkListener` | The listener `application` on port 2525, see [How the application sends](sending.md) |
-| `MtaStageAuth` | No login is asked for on ports 25 and 2525, and one is required on every other |
-| `MtaStageRcpt` | Mail for any domain is relayed from port 2525 and for someone signed in, and for no one else |
-| `SieveSystemScript`, `from-header` | The script that holds the From header to the sender, see [What someone signed in sends as](mailboxes.md#what-someone-signed-in-sends-as) |
-| `MtaStageData` | When mail is DKIM signed, when the spam filter runs, and that `from-header` runs for someone signed in |
-| `SieveSystemScript`, `refuse-recipient` | A script that refuses the recipient it is run for. The site plan says for which, see [The forwarding domain](mailboxes.md#the-forwarding-domain) |
+| `Tracer` | The log goes to standard output, and [no other tracer stays](#removing-something) |
+| `Http` | The webmail and a reverse proxy need these HTTP settings, see [How the parts talk](what-runs.md#how-the-parts-talk) and [The ports](what-runs.md#the-ports) |
+| `NetworkListener` | The application has a listener of its own |
+| `MtaStageAuth` | Other mail servers deliver without a login, and a mail client needs one |
+| `MtaStageRcpt` | Someone signed in may send to any domain, and a stranger may not send through the server |
+| `SieveSystemScript`, `from-header` | It holds the From header to the sender, see [What someone signed in sends as](mailboxes.md#what-someone-signed-in-sends-as) |
+| `MtaStageData` | Mail that someone signed in sends from a domain of the server is DKIM signed, and the spam filter leaves it alone. It is also what runs `from-header` |
+| `SieveSystemScript`, `refuse-recipient` | It refuses the recipient it is run for. The site plan says for which, see [The forwarding domain](mailboxes.md#the-forwarding-domain) |
+
+The three `MtaStage` lines also make the exceptions for the application's listener, see
+[How the application sends](sending.md).
 
 **A script is only run when it is active**, `isActive` true, which it is not unless the plan says so.
 
 ## In production
 
-The job `stalwart-provision` in `deploy/base/provision-job.yaml` runs on every Argo CD sync, in this order:
-
-1. `wait` waits until Stalwart answers.
-2. `apply-base` applies the base plan.
-3. The step the overlay appends applies the site plan, see [The site plan](installation.md#the-site-plan).
-4. `reload` has Stalwart reload its settings. Our site plan also ends in a reload of its own, before this one.
+The job `stalwart-provision` in `deploy/base/provision-job.yaml` runs on every Argo CD sync. It waits until Stalwart answers,
+applies the base plan, then the site plan, and at last has Stalwart reload its settings. The step that applies the site plan
+is the overlay's to add, see [The site plan](installation.md#the-site-plan).
 
 The plans are in the config map `stalwart-plan`, the base plan as `10-base.ndjson` and the site plan as
 `20-site.ndjson`. A plan merged into the config map with no step that applies it does nothing.
@@ -79,5 +81,5 @@ So a tracer belongs in that line. One made by hand on the server, or by another 
 
 ## Checks
 
-`.github/workflows/validate.yml` checks that every line of `deploy/base/plan.ndjson` and `dev/plan.ndjson` is JSON. It
-does not check that Stalwart takes the line, so apply a changed plan in [development](development.md) first.
+The checks of a pull request see that every line of the two plans is JSON, see [Checks](releasing.md#checks). They do not see
+that Stalwart takes the line, so apply a changed plan in [development](development.md) first.
