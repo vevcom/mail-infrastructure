@@ -66,7 +66,7 @@ passwords, the server takes only the password of `admin`, see [Passwords](signin
 
 The webmail sends you to omegaweb-next, which is the provider on `http://auth.localhost:3000` when it runs with the
 `sites.json` of its example. You come back signed in to your own mailbox, at the address you have in omegaweb-next,
-`<username>@omegaweb.localhost` until a user admin moves it, with the mailboxes of the aliases you receive mail on beside
+such as `<username>@omegaweb.localhost`, with the mailboxes of the aliases you receive mail on beside
 it. The name Stalwart signs you in by is `<username>@mail.omegaweb.localhost`, see
 [The name a user is signed in by](signing-in.md#the-name-a-user-is-signed-in-by).
 
@@ -82,7 +82,8 @@ Over the compose network:
 - to `stalwart` on port 2525 for sending, SMTP with STARTTLS and no login, see [How the application sends](sending.md),
 - to the management api at `http://stalwart:8080`, as `admin`.
 
-omegaweb-next's `.env.default` holds these values: setting `EMAIL_SERVER` and `EMAIL_ADMIN_URL` there is all it takes.
+What to set in omegaweb-next for it is in its
+[Mail in development](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/getting-started/mail.md).
 
 ## Where a mail shows up
 
@@ -95,17 +96,9 @@ With `EMAIL_WEBMAIL_URL` naming the webmail above, every address has [a mailbox]
 
 ## What the plan sets up
 
-[The base plan](plans.md#the-base-plan) is production's. `dev/plan.ndjson` is applied after it, and sets up:
-
-- The domain `omegaweb.localhost`, and `mail.omegaweb.localhost` as the server's name.
-- A relay route to Mailpit, and the outbound strategy that sends everything not local through it.
-- The `postmaster` mailbox.
-- The domain `mail.omegaweb.localhost`, the webmail's host, and `forward.mail.omegaweb.localhost`, where the lists the
-  mailboxes forward to live, see [Whose the domains are](mailboxes.md#whose-the-domains-are).
-- [The directory](signing-in.md#the-directory) that signs users in through omegaweb-next, and that authentication uses it.
-  The same lines as production's, with the development values.
-- The rule that refuses mail from outside for [the forwarding domain](mailboxes.md#the-forwarding-domain).
-- A reload of the settings.
+[The base plan](plans.md#the-base-plan) is production's. `dev/plan.ndjson` is applied after it, and is the
+[site plan](installation.md#the-site-plan) of development, with Mailpit as the relay. The `description` of each `upsert` there
+says what it is for.
 
 Stalwart refuses single-label names such as `localhost`, so omegaweb-next's development domain is `omegaweb.localhost`,
 which browsers resolve to the machine itself.
