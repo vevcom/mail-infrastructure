@@ -12,8 +12,8 @@ The certificate is for the server's public name. The application reaches the ser
 ## Renewal
 
 **A certificate read from files is only read again on request.** So the CronJob `stalwart-reload-certificates` in
-`deploy/base/reload-certificates.yaml` asks for it weekly, on Mondays at 04:00, and a renewed certificate is picked up
-then. Without a certificate from files the job does nothing.
+`deploy/base/reload-certificates.yaml` asks for it regularly, by its `schedule`, and a renewed certificate is picked up at the
+next run. Without a certificate from files the job does nothing.
 
 ## In our installation
 

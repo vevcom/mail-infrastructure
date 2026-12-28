@@ -4,12 +4,9 @@
 aliases, to anyone, and it is not a person the [directory](signing-in.md) could sign in. So it has no account and no
 password.
 
-The base plan, `deploy/base/plan.ndjson`, sets up the listener and four rules that go by its port:
-
-- no login is asked for there,
-- mail for any domain is relayed from there,
-- mail from a domain the server hosts is DKIM signed there, as it is for someone signed in,
-- and the spam filter, which is for mail coming in, leaves it alone.
+The base plan, `deploy/base/plan.ndjson`, sets up the listener and four rules that go by its port: no login is asked for
+there, mail for any domain is relayed from there, mail from a domain the server hosts is DKIM signed there, and the spam filter,
+which is for mail coming in, leaves it alone.
 
 It is SMTP with STARTTLS.
 
@@ -30,8 +27,7 @@ It is SMTP with STARTTLS.
 **What reaches that port may send as any address, so who reaches it is the whole of its security.**
 
 - It is on the service `stalwart` inside the cluster, and **never on `stalwart-public`**.
-- **An overlay has to keep everything but the application away from it, with a NetworkPolicy.** Ours, in vivat,
-  lets in everything in the application's namespace, `omegaweb-next`, and nothing outside it, see
+- **An overlay has to keep everything but the application away from it, with a NetworkPolicy.** Ours is in vivat, see
   [Who reaches the listener](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/application.md#who-reaches-the-listener).
   What such a policy has to hold is under [The NetworkPolicy](installation.md#the-networkpolicy).
 - In development it is only on the compose network: `dev/compose.yaml` publishes no port for it.

@@ -2,11 +2,10 @@
 
 **The application decides what addresses there are, and the server holds what it says.** omegaweb-next talks to
 Stalwart's management api, as the admin, and puts every address it has there: those of its aliases, and the one each
-user has, which is their username on Omega's main domain, with a number after it when that is taken, until a user admin
-moves it.
+user has. Which address a user has is in its [Mail addresses](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/architecture/mail-addresses.md).
 
 So the accounts, the groups, the lists and the scripts of these addresses are not in any plan, and are not changed by
-hand on the server. How the application keeps them in step, every minute, is in its
+hand on the server. How the application keeps them in step is in its
 [Mail server sync](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/architecture/mail-server-sync.md).
 This page is what it looks like on the server.
 
@@ -24,7 +23,8 @@ The application makes a user's account ahead of their first sign in, so mail to 
 moves it when the address changes, so the mail stays.
 
 **The account of a user who is deleted in the application is destroyed, with its mail.** The account of an archived user
-is left where it is, and sends nothing on.
+is left where it is, and sends nothing on. See the application's
+[Users' mailboxes](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/architecture/mail-server-sync.md#users-mailboxes).
 
 ## How a mailbox forwards
 
@@ -33,14 +33,15 @@ A mailbox sends the mail on itself, with a script that keeps the mail and sends 
 - **A user's mailbox** sends it to their private email.
 - **An alias's** sends it to a list of the alias's members on [the forwarding domain](#the-forwarding-domain).
 
-Whether an address forwards is set in the application, by the user for their own address and by the owners for an alias.
-With it off the mailbox only keeps the mail, and a user's runs no script of the application's, so one of their own may
-run. While it is on, the application's script is the one that runs.
+Whether an address forwards is set in the application, see its
+[Forwarding to a private email](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/architecture/mail-server-sync.md#forwarding-to-a-private-email).
+While it is on, the application's script is the one that runs. With it off, an alias's mailbox only keeps
+the mail, and a user's runs no script of the application's, so one of their own may run.
 
 ## Who may open a mailbox
 
-Every minute the application makes the account of each user a member of the mailboxes of the aliases they receive, and
-of no other alias's. The token a user signs in with says nothing about it, see [The directory](signing-in.md#the-directory).
+The account of a user is a member of the mailboxes of the aliases they receive, and of no other alias's. The application sets
+the memberships. The token a user signs in with says nothing about them, see [The directory](signing-in.md#the-directory).
 
 ## Whose the domains are
 
@@ -52,24 +53,17 @@ of no other alias's. The token a user signs in with says nothing about it, see [
 | `forward.<webmail host>`, for the lists the mailboxes forward to | The site plan |
 
 **The application creates neither of the last two, and looks them up by name.** While the server lacks one, it leaves
-every address as it was, and says so in its log every minute. All it still does then is add the domains of its sites
-and, if the webmail's host is there, take people out of the mailboxes of aliases they no longer receive.
+every address as it was, and says so in its log, see its
+[A change the server refuses](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/architecture/mail-server-sync.md#a-change-the-server-refuses).
 
 ## The forwarding domain
 
 `forward.<webmail host>` is a domain for the lists the aliases' mailboxes forward to, and for those alone. It needs no
-DNS. The site plan adds it:
-
-```
-{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"forward":{"name":"forward.<webmail host>","description":"..."}}}
-```
+DNS. The site plan adds it, as the `Domain` line with the key `forward` in `dev/plan.ndjson` does.
 
 **A list takes mail from anyone, so the site plan also refuses mail for that domain when the sender is not signed in.**
-It runs the base plan's script `refuse-recipient`, which refuses the recipient it is run for:
-
-```
-{"@type":"update","object":"MtaStageRcpt","value":{"script":{"match":{"0":{"if":"is_empty(authenticated_as) && rcpt_domain == 'forward.<webmail host>'","then":"'refuse-recipient'"}},"else":"false"}}}
-```
+It runs the base plan's script `refuse-recipient`, which refuses the recipient it is run for. The `MtaStageRcpt` line of
+`dev/plan.ndjson` is the example to copy, with the forwarding domain of the installation.
 
 The copies a mailbox sends on never pass the RCPT stage, so nothing else has to reach those lists.
 

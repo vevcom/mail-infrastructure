@@ -10,8 +10,7 @@ These pages are for people and agents who work on it. They call omegaweb-next *t
 
 **Nothing in `deploy/base` names a domain, a certificate or a password.** Those belong to whoever runs an
 installation, in an *overlay*: a kustomize directory of theirs that includes `deploy/base`. Ours is in
-[vivat](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/index.md), which deploys `deploy/base` for
-omega.ntnu.no.
+[vivat](https://github.com/vevcom/vivat/blob/main/docs/developers/mail/index.md), which deploys `deploy/base`.
 
 ## The repository
 
@@ -24,7 +23,7 @@ docs/developers/      # These pages
 
 ## The pages
 
-- [What runs](what-runs.md): the parts, the ports, how they reach each other, and what each file is for.
+- [What runs](what-runs.md): the parts, how they reach each other, the ports, the admin and the images.
 - [Plans](plans.md): how the server's settings are kept in git, and what applying a plan does and does not do.
 - [How the application sends](sending.md): the listener on port 2525, and what protects it.
 - [Signing in](signing-in.md): how users sign in to the webmail, and what happens to passwords.
@@ -89,5 +88,15 @@ These are the things that break when they are missed. Each is explained on its p
 ## Writing docs
 
 The same rules hold here as in omegaweb-next, see its
-[Writing docs](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md).
-`.github/workflows/docs.yml` checks them on every pull request that touches the docs or a README.
+[Writing docs](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md). Two of them matter most here:
+
+- **Explain and point, do not repeat.** A page says what a manifest or a plan is for, why it is as it is and what must agree
+  with it, and names the file. It does not repeat what the file says clearly. What is in no file, such as a DNS record,
+  stays on the page.
+- **Do not name what another repository sets**, such as our domains, which are vivat's, or how often the application syncs.
+  The page says that the other one sets it, and links to its docs.
+
+The long form is under
+[Explain and point, do not repeat](https://github.com/vevcom/omegaweb-next/blob/main/docs/developers/writing-docs.md#explain-and-point-do-not-repeat).
+
+`.github/workflows/docs.yml` checks the titles, links, folders and names on every pull request that touches the docs or a README.
