@@ -20,7 +20,8 @@ spec:
                 - name: config
                   configMap:
                       name: stalwart-config
-                # The certificate for the mail ports, when the overlay has one issued, see README.md.
+                # The certificate for the mail ports, when the overlay has one issued, see
+                # docs/developers/certificates.md.
                 - name: tls
                   secret:
                       secretName: stalwart-tls
